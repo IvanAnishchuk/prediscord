@@ -27,7 +27,9 @@ API_BASE = "https://discord.com/api"
 UPDATE_URL = f"{API_BASE}/updates/stable"
 VERSIONS_URL = f"{API_BASE}/modules/stable/versions.json"
 MODULE_URL = f"{API_BASE}/modules/stable"
-CONFIG_DIR = Path.home() / ".config" / "discord"
+CONFIG_DIR = (
+    Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "discord"
+)
 BOOTSTRAP_MANIFEST = Path("/opt/discord/resources/bootstrap/manifest.json")
 
 
