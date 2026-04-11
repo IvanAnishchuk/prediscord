@@ -1,0 +1,22 @@
+[project]
+name = "prediscord"
+version = "0.1.0"
+description = "Pre-cache Discord module updates"
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.28.1",
+    "rich>=14.3.4",
+    "typer>=0.24.1",
+]
+
+[project.scripts]
+prediscord = "prediscord:app"
+
+[tool.uv]
+package = true
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ty]
+python-version = "3.13"
