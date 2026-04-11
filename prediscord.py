@@ -81,15 +81,17 @@ def modules_needing_update(
     installed = get_installed_modules(host_version)
     bootstrap = get_bootstrap_modules()
 
-    to_download: dict[str, int] = {}
+    core: dict[str, int] = {}
+    optional: dict[str, int] = {}
     for module, remote_ver in remote.items():
         local_ver = installed.get(module, bootstrap.get(module, -1))
         if remote_ver > local_ver:
-            if not all_modules and module not in bootstrap:
-                continue
-            to_download[module] = remote_ver
+            if module in bootstrap:
+                core[module] = remote_ver
+            elif all_modules:
+                optional[module] = remote_ver
 
-    return to_download
+    return {**core, **optional}
 
 
 def download_module(
