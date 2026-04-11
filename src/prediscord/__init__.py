@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+__version__ = "0.0.1"
+
 import json
 import os
 import zipfile
@@ -27,9 +29,7 @@ API_BASE = "https://discord.com/api"
 UPDATE_URL = f"{API_BASE}/updates/stable"
 VERSIONS_URL = f"{API_BASE}/modules/stable/versions.json"
 MODULE_URL = f"{API_BASE}/modules/stable"
-CONFIG_DIR = (
-    Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "discord"
-)
+CONFIG_DIR = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")) / "discord"
 BOOTSTRAP_MANIFEST = Path("/opt/discord/resources/bootstrap/manifest.json")
 
 
@@ -127,9 +127,7 @@ def download_module(
         tmp.rename(target)
 
 
-def install_module(
-    zip_path: Path, modules_dir: Path, module: str, version: int
-) -> None:
+def install_module(zip_path: Path, modules_dir: Path, module: str, version: int) -> None:
     """Extract a module zip and update installed.json."""
     target_dir = modules_dir / module
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -188,9 +186,7 @@ def cache(
         console.print("[green]All modules are up to date.[/green]")
         return
 
-    console.print(
-        f"[bold]{len(to_download)}[/bold] module(s) to pre-cache for {target}"
-    )
+    console.print(f"[bold]{len(to_download)}[/bold] module(s) to pre-cache for {target}")
 
     modules_dir = CONFIG_DIR / target / "modules"
     pending_dir = modules_dir / "pending"
@@ -229,9 +225,7 @@ def check(version: VersionOpt = "", all_modules: AllOpt = False) -> None:
         target, local = resolve_version()
 
     if target != local:
-        console.print(
-            f"[bold yellow]Update available:[/bold yellow] {local} -> {target}"
-        )
+        console.print(f"[bold yellow]Update available:[/bold yellow] {local} -> {target}")
 
     remote = get_module_versions(target)
     installed = get_installed_modules(target)
@@ -248,11 +242,7 @@ def check(version: VersionOpt = "", all_modules: AllOpt = False) -> None:
         is_core = module in bootstrap
         if not all_modules and not is_core:
             continue
-        status = (
-            "[yellow]pending[/yellow]"
-            if remote_ver > local_ver
-            else "[green]ok[/green]"
-        )
+        status = "[yellow]pending[/yellow]" if remote_ver > local_ver else "[green]ok[/green]"
         table.add_row(
             f"{'*' if is_core else ' '}{module}",
             str(local_ver),
@@ -263,9 +253,12 @@ def check(version: VersionOpt = "", all_modules: AllOpt = False) -> None:
     console.print(table)
 
 
+_extra_args_default = typer.Argument(None, help="Extra args for Discord")
+
+
 @app.command()
 def launch(
-    extra_args: list[str] = typer.Argument(None, help="Extra args for Discord"),
+    extra_args: list[str] = _extra_args_default,
     all_modules: AllOpt = False,
     install: InstallOpt = False,
 ) -> None:
@@ -278,7 +271,13 @@ def launch(
         console.print("[green]Modules up to date.[/green]")
     cmd = ["/usr/bin/discord", *(extra_args or [])]
     console.print(f"[bold]Launching:[/bold] {' '.join(cmd)}")
-    os.execvp(cmd[0], cmd)
+    os.execvp(cmd[0], cmd)  # noqa: S606 -- intentional exec to replace process
+
+
+@app.command()
+def version() -> None:
+    """Print the latest Discord stable version from the API."""
+    console.print(get_latest_version())
 
 
 if __name__ == "__main__":

@@ -1,8 +1,21 @@
 [project]
 name = "prediscord"
-version = "0.1.0"
-description = "Pre-cache Discord module updates"
+version = "0.0.1"
+description = "Pre-cache Discord module updates so startup is instant"
+readme = "README.md"
+license = "CC0-1.0"
 requires-python = ">=3.13"
+authors = [{ name = "Ivan Anishchuk" }]
+keywords = ["discord", "linux", "cache", "modules"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Utilities",
+]
 dependencies = [
     "httpx>=0.28.1",
     "rich>=14.3.4",
@@ -12,11 +25,48 @@ dependencies = [
 [project.scripts]
 prediscord = "prediscord:app"
 
-[tool.uv]
-package = true
+[project.urls]
+Repository = "https://github.com/IvanAnishchuk/prediscord"
+Issues = "https://github.com/IvanAnishchuk/prediscord/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.11",
+    "ty",
+    "pytest>=8.0",
+    "pytest-cov>=6.0",
+    "pre-commit>=4.0",
+]
 
 [tool.ruff]
 target-version = "py313"
+line-length = 100
 
-[tool.ty]
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "S", "BLE", "TRY"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S603", "S607", "BLE001"]
+
+[tool.ty.environment]
 python-version = "3.13"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--tb=short",
+    "--cov=prediscord",
+    "--cov-report=term-missing",
+]
+
+[tool.coverage.run]
+source = ["prediscord"]
+
+[tool.coverage.report]
+fail_under = 50
+show_missing = true

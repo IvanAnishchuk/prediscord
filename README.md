@@ -11,12 +11,14 @@ ready and skips straight to launch.
 ## Install
 
 ```
-uv tool install git+https://github.com/user/prediscord
+uv tool install git+https://github.com/IvanAnishchuk/prediscord
 ```
 
 Or run directly from the repo:
 
 ```
+git clone https://github.com/IvanAnishchuk/prediscord.git
+cd prediscord
 uv run prediscord check
 ```
 
@@ -43,6 +45,13 @@ Include optional modules (krisp, rpc, game_utils, etc):
 
 ```
 $ prediscord check --all
+```
+
+### Get the latest Discord version
+
+```
+$ prediscord version
+0.0.132
 ```
 
 ### Pre-cache and install modules
@@ -103,6 +112,15 @@ to the main window.
 | Without prediscord | ~45,000 ms |
 | With `prediscord cache --install` | ~580 ms |
 
+## Commands
+
+| Command | Description |
+|---------|-------------|
+| `check` | Show module status table, detect new host versions |
+| `cache` | Download module zips with progress bars |
+| `launch` | Cache then exec Discord |
+| `version` | Print latest Discord stable version from the API |
+
 ## Options
 
 | Flag | Description |
@@ -110,3 +128,21 @@ to the main window.
 | `--version TEXT` | Target a specific host version (auto-detected by default) |
 | `--all` | Include optional modules (krisp, rpc, game_utils, etc) |
 | `--install` | Extract zips and write `installed.json` (recommended) |
+
+## Development
+
+```sh
+git clone https://github.com/IvanAnishchuk/prediscord.git
+cd prediscord
+uv sync --dev
+uv run pre-commit install --install-hooks
+uv run pre-commit install --hook-type commit-msg
+uv run pre-commit install --hook-type pre-push
+uv run pytest          # run tests
+uv run ruff check src/ # lint
+uv run ty check src/   # type check
+```
+
+## License
+
+[CC0 1.0 Universal](LICENSE.md) -- public domain dedication.
